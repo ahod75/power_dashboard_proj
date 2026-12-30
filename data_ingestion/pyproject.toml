@@ -1,0 +1,26 @@
+[project]
+name = "data_ingestion_docker_project"
+version = "0.1.0"
+description = "Ingests data. DUH!"
+authors = [
+    { name = "ahod75", email = "alex.hodson075@gmail.com" }
+]
+
+requires-python = ">=3.12"
+
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    { include-group = "lint" },
+    { include-group = "test" },
+]
+lint = ["ruff"]
+test = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

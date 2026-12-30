@@ -1,0 +1,52 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Ignore irrelevant directories and files
+**/.github/
+**/.git/
+**/tests/
+**/docs/
+**/*.md
+
+# Build and runtime artifacts
+build
+dist
+coverage
+*.log
+*.pid
+*.seed
+
+# Python
+**/__pycache__
+**/*.py[cod]
+**/*.pyo
+**/*.pyd
+**.ipynb
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.venv
+venv
+env
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+*.local
+
+# IDE and editor files
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Test and temporary files
+tmp
+temp
+*.tmp

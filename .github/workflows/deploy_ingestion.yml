@@ -7,12 +7,12 @@ on:
     paths:
       - 'data_ingestion/**'
       - '.github/workflows/deploy_ingestion.yml'
-      - 'uv.lock'
   pull_request:
     branches:
       - main
     paths:
       - 'data_ingestion/**'
+      - '.github/workflows/deploy_ingestion.yml'
 
 env:
   PROJECT_ID: ${{ vars.PROJECT_ID }}
@@ -24,6 +24,11 @@ env:
 jobs:
   test-and-lint:
     runs-on: ubuntu-latest
+    
+    defaults:
+      run:
+        working-directory: ./data_ingestion
+    
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,10 +42,10 @@ jobs:
         run: uv sync --frozen
       
       - name: Run linter (Ruff)
-        run: uv run --directory ./data_ingestion ruff check .
+        run: uv run --directory . ruff check .
 
       - name: Run tests (Pytest)
-        run: uv run --directory ./data_ingestion pytest tests
+        run: uv run --directory . pytest tests
   
   build-and-deploy:
     needs: test-and-lint
@@ -48,10 +53,14 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: ./data_ingestion
+    
     permissions:
       contents: 'read'
       id-token: 'write' # Required for Google Cloud Workload Identity Federation
-
+    
     steps:
       - name: 'Checkout'
         uses: actions/checkout@v4
@@ -73,7 +82,7 @@ jobs:
           LATEST_TAG="$IMAGE_BASE:latest"
 
           # Build and tag with both SHA and latest
-          docker build -f ./data_ingestion/Dockerfile -t $SHA_TAG -t $LATEST_TAG ./data_ingestion
+          docker build -f ./Dockerfile -t $SHA_TAG -t $LATEST_TAG .
           
           # Push both tags
           docker push $SHA_TAG
