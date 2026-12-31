@@ -21,32 +21,36 @@ Runs are started by Cloud Scheduler. Each subsequent stage is triggered by a Pub
 
 5. **Serving (Looker Studio):** A dashboard visualises INDO via Looker Studio's BigQuery connector, with data freshness set to one hour so that cached results are reused between refreshes. The dashboard is embedded on my portfolio website.
 
-## Current Repository Structure
-```text
-power_dashboard_proj/
-│
-├── docs/
-│
-└── README.md
-```
+## Current Implementation Status
 
-## Planned Repository Structure
+* `data_ingestion/src/main.py` implements the CLI, date handling, logging, configuration, and source dispatch, with tests in `data_ingestion/tests/test_main.py`.
+* `data_ingestion/src/elexon_api.py` is still a scaffold; `pull_elexon` raises `NotImplementedError` until the Elexon fetch logic is built.
+* The ingestion Dockerfile builds and runs `python -m src.main elexon`, but BigQuery loading, Pub/Sub publishing, dbt models, and Phase 2 components are not implemented yet.
+
+## Repository Structure
+
+Only `data_ingestion/` exists today; the remaining directories are planned. Each deployable component is intended to own its own dependency manifest, Dockerfile, tests, and CI workflow.
+
 ```text
 power_dashboard_proj/
 │
 ├── .github/
 │   └── workflows/
 │       ├── deploy_ingestion.yml      # CI/CD to deploy the ingestion job to Cloud Run
-│       └── deploy_dbt.yml            # CI/CD to deploy the dbt project
+│       └── deploy_dbt.yml            # Planned CI/CD to deploy the dbt project
 │
 ├── data_ingestion/                   # Python Cloud Run job (extract and load)
+│   ├── pyproject.toml                # Component dependencies, uv/pytest config
+│   ├── uv.lock
 │   ├── Dockerfile                    # Container definition for the ingestion job
-│   ├── requirements.txt
+│   ├── .dockerignore
 │   ├── src/
-│   │   ├── elexon_api.py             # Pulls INDO demand
+│   │   ├── main.py                   # CLI/config entrypoint and source dispatch
+│   │   ├── elexon_api.py             # Pulls INDO demand (in progress)
 │   │   ├── openmeteo_api.py          # Pulls weather for UK hubs (Phase 2)
 │   │   └── bq_loader.py              # Batch-loads raw JSON into BigQuery (Bronze)
-│   └── tests/                        # Pytest suite for the ingestion logic
+│   └── tests/
+│       └── test_main.py              # Pytest suite for CLI/config/dispatch logic
 │
 ├── dbt_transform/                    # dbt project (Silver & Gold layers)
 │   ├── dbt_project.yml
@@ -70,7 +74,6 @@ power_dashboard_proj/
 │
 ├── ml_training/                      # Python ML pipeline (if not using BigQuery ML)
 │   ├── Dockerfile
-│   ├── requirements.txt
 │   └── src/
 │       ├── train.py                  # Pulls Gold data and trains the model
 │       └── predict.py                # Generates the day-ahead forecast and writes it to BigQuery

@@ -59,6 +59,9 @@ cover/
 *.mo
 *.pot
 
+# dbt stuff:
+*profiles.yml
+
 # Django stuff:
 *.log
 local_settings.py
